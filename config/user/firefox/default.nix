@@ -1,12 +1,23 @@
 {
-  pkgs,
   ...
 }: {
     dotfiles = {
         user.niri.enable = true;
     };
 
-    environment.systemPackages = with pkgs; [
-        firefox
-    ];
+    programs.firefox = {
+        enable = true;
+
+        # <!-- claude -->
+        # force-install ublock origin from addons.mozilla.org through enterprise
+        # policies; firefox keeps it updated, and it can't be removed in the ui
+        # <!-- /claude -->
+        policies.ExtensionSettings = {
+            "uBlock0@raymondhill.net" = {
+                install_url = "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi";
+                installation_mode = "force_installed";
+                private_browsing = true;
+            };
+        };
+    };
 }
