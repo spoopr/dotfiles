@@ -67,6 +67,7 @@
             wireshark.enable = true;
             nvim.enable = true;
             claude.enable = true;
+            virtualbox.enable = true;
         };
     };
 
