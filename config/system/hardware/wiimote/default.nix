@@ -1,0 +1,56 @@
+{
+    lib,
+    pkgs,
+    config,
+    ...
+}: let
+    cfg = config.services.evremap;
+
+in {
+    services.evremap = {
+        enable = true;
+
+        settings = {
+            # <!-- claude -->
+            # the core input device created by the kernel's `hid-wiimote`
+            # driver; the accelerometer, ir, etc. get separate devices
+            # <!-- /claude -->
+            device_name = "Nintendo Wii Remote";
+
+            # <!-- claude -->
+            # `hid-wiimote` reports a as BTN_A and b as BTN_B, which evremap
+            # only knows by their aliases BTN_SOUTH and BTN_EAST
+            # <!-- /claude -->
+            remap = [
+                {
+                    input = [ "BTN_SOUTH" ];
+                    output = [ "KEY_LEFT" ];
+                }
+                {
+                    input = [ "BTN_EAST" ];
+                    output = [ "KEY_RIGHT" ];
+                }
+            ];
+        };
+    };
+
+    # <!-- claude -->
+    # the wiimote connects over bluetooth well after boot and drops off when
+    # idle, so have evremap wait for it rather than fail and restart every
+    # few seconds. the upstream module doesn't expose the flag, so the
+    # command line (and its config file) is rebuilt here
+    # <!-- /claude -->
+    systemd.services.evremap.serviceConfig.ExecStart = lib.mkForce (
+        lib.concatStringsSep
+            " "
+            [
+                (lib.getExe pkgs.evremap)
+                "remap"
+                "--wait-for-device"
+                (cfg.settings
+                    |> lib.filterAttrs (_: v: v != null)
+                    |> (pkgs.formats.toml { }).generate "evremap.toml"
+                )
+            ]
+    );
+}

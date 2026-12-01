@@ -48,6 +48,8 @@
                 fprintd.enable = true;
 
                 bluetooth.enable = true;
+
+                wiimote.enable = true;
             };
 
             tools = {
