@@ -37,10 +37,12 @@ in {
     # <!-- claude -->
     # evremap's output device copies the wiimote's capabilities, so udev tags
     # it as a joystick and libinput (and therefore niri) ignores it outright.
-    # drop the tag so the remapped arrow keys are read as a keyboard
+    # drop the tag so the remapped arrow keys are read as a keyboard. this
+    # has to hit the parent `inputN` device as well as the `eventN` node,
+    # since libinput merges the tags of both
     # <!-- /claude -->
     services.udev.extraRules = ''
-        SUBSYSTEM=="input", KERNEL=="event*", ATTRS{id/vendor}=="057e", ATTRS{name}=="evremap Virtual input for *", ENV{ID_INPUT_JOYSTICK}="", ENV{ID_INPUT_KEYBOARD}="1"
+        SUBSYSTEM=="input", ATTRS{id/vendor}=="057e", ATTRS{name}=="evremap Virtual input for *", ENV{ID_INPUT_JOYSTICK}="", ENV{ID_INPUT_KEYBOARD}="1"
     '';
 
     # <!-- claude -->
