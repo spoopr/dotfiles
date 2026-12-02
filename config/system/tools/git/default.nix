@@ -16,6 +16,7 @@
                 signingkey = "${./pen.pub}";
             };
 
+            core.excludesFile = "${./ignore}";
             init.defaultBranch = "main";
             gpg.format = "ssh";
             commit.gpgSign = true;

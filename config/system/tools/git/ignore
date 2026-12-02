@@ -1,0 +1,5 @@
+# Claude Code's machine-local state. The rest of `.claude/` (settings.json,
+# skills, agents) is project config and stays committable.
+.claude/worktrees/
+.claude/settings.local.json
+CLAUDE.local.md
