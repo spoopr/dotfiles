@@ -54,6 +54,10 @@
                 zsh.enable = true;
                 ssh.enable = true;
             };
+
+            virtualization = {
+                virtualbox.enable = true;
+            };
         };
     
         user = {
@@ -67,7 +71,6 @@
             wireshark.enable = true;
             nvim.enable = true;
             claude.enable = true;
-            virtualbox.enable = true;
         };
     };
 

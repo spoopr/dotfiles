@@ -1,0 +1,5 @@
+{
+    ...
+}: {
+    virtualisation.lxc.enable = true;
+}
