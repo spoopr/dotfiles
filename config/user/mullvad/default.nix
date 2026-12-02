@@ -27,9 +27,7 @@
         })
     ];
 
-    # <!-- claude -->
-    # make mullvad-browser the default for web links and html files
-    # <!-- /claude -->
+    # Make Mullvad Browser the default for web links and HTML files.
     xdg.mime.defaultApplications = {
         "text/html" = "mullvad-browser.desktop";
         "application/xhtml+xml" = "mullvad-browser.desktop";

@@ -6,9 +6,7 @@ result/
 repl-result-out
 repl-result-out/
 
-# <!-- claude -->
-# claude code: local/personal state
-# <!-- /claude -->
+# Claude Code's local and personal state.
 .claude/settings.local.json
 .claude/worktrees/
 CLAUDE.local.md

@@ -7,10 +7,8 @@
 in {
     dotfiles.self.forceEnable = true;
 
-    # <!-- claude -->
-    # the limine installer hardcodes an existence check for `/var/lib/sbctl`,
-    # ignoring the sbctl config, so create it to satisfy the check
-    # <!-- /claude -->
+    # The Limine installer hardcodes an existence check for `/var/lib/sbctl`,
+    # ignoring the sbctl config, so create the directory to satisfy the check.
     systemd.tmpfiles.rules = [
         "d /var/lib/sbctl 0700 root root -"
     ];

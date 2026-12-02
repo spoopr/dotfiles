@@ -6,15 +6,11 @@
 }: let
     inherit (dots.inputs) wrappers;
 
-    # <!-- claude -->
-    # runtime state (credentials, history, transcripts, plugins, jobs) is
-    # private and lives here; `memory/` inside it is its own private repo
-    # <!-- /claude -->
+    # Runtime state (credentials, history, transcripts, plugins, jobs) is
+    # private and lives here. `memory/` inside it is its own private repo.
     stateDir = "/var/lib/claude-code";
 
-    # <!-- claude -->
-    # the public repo only holds configuration, linked into the state dir
-    # <!-- /claude -->
+    # The public repo holds only configuration, linked into the state dir.
     configRepo = "/nix/persist/repos/claude";
     configFiles = [
         "settings.json"
@@ -27,11 +23,9 @@ in {
     dotfiles = {
         system.nix.unfree.enable = true;
 
-        # <!-- claude -->
-        # impermanence only applies these when it creates the persisted source
+        # Impermanence applies these only when it creates the persisted source
         # directory, so changing them needs a manual chown/chmod of
-        # /nix/persist${stateDir}
-        # <!-- /claude -->
+        # /nix/persist${stateDir}.
         core.impermanence.options.paths = [
             {
                 directory = stateDir;
@@ -46,9 +40,7 @@ in {
         "spoopr"
     ];
 
-    # <!-- claude -->
-    # tmpfiles applies ownership to the symlinks themselves (mode is ignored)
-    # <!-- /claude -->
+    # Tmpfiles applies ownership to the symlinks themselves (mode is ignored).
     systemd.tmpfiles.rules = configFiles
         |> map (file: "L+ ${stateDir}/${file} - spoopr claude - ${configRepo}/${file}")
     ;
@@ -65,12 +57,10 @@ in {
         |> lib.singleton
     ;
 
-    # <!-- claude -->
-    # without this, memory defaults to `${stateDir}/projects/<cwd>/memory/`:
-    # one directory per working directory, so memories don't carry across
+    # Without this, memory defaults to `${stateDir}/projects/<cwd>/memory/`,
+    # one directory per working directory. Memories then don't carry across
     # projects, and they're scattered inside the state dir instead of living in
-    # a single private repo
-    # <!-- /claude -->
+    # a single private repo.
     environment.etc."claude-code/managed-settings.json".text = builtins.toJSON {
         autoMemoryDirectory = "${stateDir}/memory";
     };
