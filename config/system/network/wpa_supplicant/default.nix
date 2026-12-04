@@ -63,26 +63,30 @@
 
 
     systemd.services."wpa_supplicant" = let
-        toExtraConfigArgs = files: files
-            |> map (x: "-I ${x}")
+        driversArg = drivers: drivers
+            |> builtins.concatStringsSep ","
+            |> lib.escapeShellArg;
+
+        # Config files go from least to most specific: global, then group,
+        # then interface.
+        configArgs = group: files: cfg.options.configFiles
+            ++ group.configFiles
+            ++ files
+            |> map lib.escapeShellArg
             |> builtins.concatStringsSep " ";
 
-        # array element checking in the script pads each item with spaces to
-        # prevent substring matching, so we need to pad how we create the
-        # arrays too
-        toArray = list: list
-            |> builtins.concatStringsSep "\" \""
-            |> (x: "( \" ${x} \" )");
-
-        assemblePresets = attrs: attrs.interfaces
+        assemblePresets = group: group.interfaces
             |> lib.mapAttrsToList (name: value:
-                "-i ${name} -c /etc/wpa_supplicant/required.conf -D ${builtins.concatStringsSep "," value.drivers} ${toExtraConfigArgs value.configFiles}"
+                "add_interface ${lib.escapeShellArg name} ${driversArg value.drivers} ${configArgs group value.configFiles}"
             )
-            |> map (x: x
-                + " ${toExtraConfigArgs cfg.options.configFiles}"
-                + " ${toExtraConfigArgs attrs.configFiles}"
-            )
-            |> toArray;
+            |> builtins.concatStringsSep "\n";
+
+        # Detected interfaces only get the global and group config files.
+        assembleDetected = group: drivers: variable: ''
+            for INTERFACE in "''${${variable}[@]}"; do
+                add_interface "$INTERFACE" ${driversArg drivers} ${configArgs group []}
+            done
+        '';
 
     in {
         description = "bottlecap wpa_supplicant instance";
@@ -196,54 +200,81 @@
                 fi
             done
 
-            # for exclusion later
-            PRESET_WIRED_INTERFACES=${cfg.options.wired.interfaces |> builtins.attrNames |> toArray}
-            PRESET_WIRELESS_INTERFACES=${cfg.options.wireless.interfaces |> builtins.attrNames |> toArray}
-
-
-            # assemble  args
-            ARGLINES=()
-            
-            if ${if cfg.options.wired.enable then "true" else "false"}; then
-                PRESET_WIRED=${assemblePresets cfg.options.wired}
-		if [[ "$PRESET_WIRED" = *[![:space:]]* ]]; then
-			ARGLINES+="$PRESET_WIRED"
-		fi
-
-                if ${if cfg.options.wired.detectInterfaces then "true" else "false"}; then
-                    for INTERFACE in "''${WIRED[@]}"; do
-                        # don't make again if it was already a preset
-                        if [[ ! "''${PRESET_WIRED_INTERFACES[@]}" =~ "  $INTERFACE " ]]; then
-                            # always use `required.conf` and the global option files
-                            ARGLINES+=( "-i $INTERFACE -D wired -c /etc/wpa_supplicant/required.conf ${toExtraConfigArgs cfg.options.configFiles} ${toExtraConfigArgs cfg.options.wired.configFiles}" )
-                        fi
-                    done
-                fi
-            fi
-
-            if ${if cfg.options.wireless.enable then "true" else "false"}; then
-                PRESET_WIRELESS=${assemblePresets cfg.options.wireless}
-		if [[ "$PRESET_WIRELESS" = *[![:space:]]* ]]; then
-			ARGLINES+="$PRESET_WIRELESS"
-		fi
-
-                if ${if cfg.options.wireless.detectInterfaces then "true" else "false"}; then
-                    for INTERFACE in "''${WIRELESS[@]}"; do
-                        if [[ ! "''${PRESET_WIRELESS_INTERFACES[@]}" =~ " $INTERFACE " ]]; then
-                            ARGLINES+=( "-i $INTERFACE -D nl80211,wext -c /etc/wpa_supplicant/required.conf ${toExtraConfigArgs cfg.options.configFiles} ${toExtraConfigArgs cfg.options.wireless.configFiles}" )
-                        fi
-                    done
-                fi
-            fi
-
-	    ARGS=$(printf " -N %s" "''${ARGLINES[@]}")
+            # Each interface gets `required.conf` and its config files merged
+            # into a single `-c` file instead of being given `-I`.
+            #
+            # Nixpkgs builds `wpa_supplicant` with `multiple-configs.patch`,
+            # which makes `-I` repeatable by turning `confanother` into an
+            # array. `main()` stores each `-I` at `confanother[conf_count++]`,
+            # but `conf_count` is a single counter for the whole command line,
+            # and `-N` only zeroes the next interface's struct without
+            # resetting it. Interfaces are then initialized by reading
+            # `confanother` from index 0 up to the first NULL.
+            #
+            # So with `-i eth0 -I wired.conf -N -i wlan0 -I wireless.conf`,
+            # `wired.conf` lands at eth0's index 0, but `wireless.conf` lands
+            # at wlan0's index 1. Index 0 stays NULL, so wlan0 comes up with
+            # no networks and no error. This bit as soon as a detected
+            # ethernet port came before the wireless card.
+            #
+            # `-c` isn't touched by the patch, so merging everything into it
+            # sidesteps the bug. This can go back to `-I` once the patch
+            # resets `conf_count` on `-N`.
+            mkdir -p /run/wpa_supplicant/config
 
             # log to syslog
-            ARGS="-s ''${ARGS:4}"
+            ARGS=( -s )
+            declare -A ADDED
+
+            # Usage: add_interface <interface> <drivers> [config files...]
+            add_interface() {
+                local INTERFACE="$1" DRIVERS="$2"
+                shift 2
+
+                # Presets are added before detected interfaces, so this keeps
+                # a preset from being added a second time.
+                if [ -n "''${ADDED[$INTERFACE]:-}" ]; then
+                    return
+                fi
+                ADDED[$INTERFACE]=1
+
+                # Every interface uses `required.conf`.
+                local CONFIG="/run/wpa_supplicant/config/$INTERFACE.conf"
+                for FILE in /etc/wpa_supplicant/required.conf "$@"; do
+                    cat "$FILE"
+                    echo
+                done > "$CONFIG"
+
+                if [ "''${#ARGS[@]}" -gt 1 ]; then
+                    ARGS+=( -N )
+                fi
+
+                ARGS+=(
+                    -i "$INTERFACE"
+                    -D "$DRIVERS"
+                    -c "$CONFIG"
+                )
+            }
+
+            if ${lib.boolToString cfg.options.wired.enable}; then
+                ${assemblePresets cfg.options.wired}
+
+                if ${lib.boolToString cfg.options.wired.detectInterfaces}; then
+                    ${assembleDetected cfg.options.wired [ "wired" ] "WIRED"}
+                fi
+            fi
+
+            if ${lib.boolToString cfg.options.wireless.enable}; then
+                ${assemblePresets cfg.options.wireless}
+
+                if ${lib.boolToString cfg.options.wireless.detectInterfaces}; then
+                    ${assembleDetected cfg.options.wireless [ "nl80211" "wext" ] "WIRELESS"}
+                fi
+            fi
 
             # start daemon
-            echo "$ARGS"
-            exec wpa_supplicant $ARGS
+            echo "''${ARGS[@]}"
+            exec wpa_supplicant "''${ARGS[@]}"
         '';
     };
 
