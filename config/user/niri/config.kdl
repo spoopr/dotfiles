@@ -191,6 +191,9 @@ binds {
     Shift+XF86MonBrightnessUp allow-when-locked=true { spawn "zsh" "-c" "brightnessctl --class=backlight set +1%"; }
     Shift+XF86MonBrightnessDown allow-when-locked=true { spawn "zsh" "-c" "brightnessctl --class=backlight set 1%-"; }
 
+    // The Framework logo key (F12's media function) sends KEY_MEDIA.
+    XF86AudioMedia { screenshot; }
+
 
     Mod+Tab { toggle-overview; }
 
