@@ -2,6 +2,7 @@
     dots,
     lib,
     cfg,
+    pkgs,
     ...
 }: let
     inherit (dots) inputs;
@@ -17,6 +18,9 @@ in {
         };
     };
 
+    environment.systemPackages = with pkgs; [
+        qemu_kvm
+    ];
 
     virtualisation.libvirt = {
         enable = true;
