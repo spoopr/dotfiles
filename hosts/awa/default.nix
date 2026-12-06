@@ -57,6 +57,7 @@
 
             virtualization = {
                 virtualbox.enable = true;
+                qemu.enable = true;
             };
         };
     
