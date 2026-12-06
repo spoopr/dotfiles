@@ -93,56 +93,6 @@ Technically not a machine, but my custom install image to flash media with.
 
 <br />
 
-
-## Security / Privacy
-This is more for myself, as a to-do and a to-done. If you think there's
-anything listed incorrectly or is excessively (even for me) paranoid, please,
-let me know.
-## 
-
-- [x] Evil maid attacks
-	- [x] Secureboot
-	- [x] LUKS encrypted disks, locked against the TPM with PCRs 0, 2, 7, 8
-- [ ] DMA attacks
-    - ~~Supposedly the firmware in `awa` will halt a boot if chassis intrusion
-      is detected, but I don't know if it will shutdown
-	on a detected chassis intrusion after boot.~~ Neither.
-	- If not, then I probably should create a service to do so.
-- [ ] Kernel modules
-	- It'd probably be a good idea to blacklist certain modules
-    ~~- [ ] Enable additional entropy modules?~~ Additional entropy can be
-    gained through audio or visual data. For my purposes, these are not 
-    available.
-- [ ] General kernel and boot hardening
-- [ ] Restrict access on important directories
-- [x] ~~Zram~~ / Zswap to reduce the chance of swapping important data
-    - [-] For an extra step, it would probably be good to also wipe all ~~swap~~
-    ram on shutdown
-        - I didn't realize it until now, but if swap is encrypted with a
-        random key (the way its usually done), it becomes effectively 
-        unrecoverable on shutdown
-- [x] Encrypted swap partition
-- [ ] Isolate / restrict USB and other ports
-- [ ] Harden / anonymize wireless connections
-    - [x] `dhcpcd` is configured with the `anonymous` flag, which implements
-      [RFC 7488](https://datatracker.ietf.org/doc/html/rfc7488)
-- [ ] Implement an official ProtonVPN app
-	- To allow for much easier / automatic rotation of VPN host servers
-	- Another option is to create a script that can fetch VPN configuations
-    automatically; that'd essentially perform the same function more simply.
-- [X] Whonix machine id
-- [ ] Backup `secrets` flake input
-    - Currently, it's just a repository that only exists on `awa`, so obviously
-    I'm boned if I lose it.
-- [ ] Pass PKI secrets to `lanzaboote`'s `fwupd-efi` service
-    - The secrets flake currently only works by wrapping
-    [`lanzaboote`'s `installHook`](https://github.com/nix-community/lanzaboote/blob/4a773989235545c56f408d168cb63bc41d468832/nix/modules/lanzaboote.nix#L47),
-    so it doesn't really work with [`lanzaboote`'s `fwupd-efi` configuration](https://github.com/nix-community/lanzaboote/blob/4a773989235545c56f408d168cb63bc41d468832/nix/modules/lanzaboote.nix#L632).
-
-
-<br />
-
-
 ## Credits
 I'd like to thank these few, from which I've derived parts of my knowledge or
 design.
