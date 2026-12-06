@@ -6,16 +6,17 @@
 }: let
     inherit (dots) inputs;
 in {
-    dotfiles.self.options = {
-        domains = lib.mkOption {
-            default = [];
-            type = lib.types.listOf lib.types.path;
+    dotfiles = {
+        system.virtualization.nixvirt.enable = true;
+
+        self.options = {
+            domains = lib.mkOption {
+                default = [];
+                type = lib.types.listOf lib.types.path;
+            };
         };
     };
 
-    imports = with inputs; [
-        nixvirt.nixosModules.default
-    ];
 
     virtualisation.libvirt = {
         enable = true;
