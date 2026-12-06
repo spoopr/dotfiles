@@ -42,6 +42,10 @@
             SponsoredPocket = false;
             Locked = true;
         };
+        # Skip the welcome page on first run and the "What's new" page after
+        # updates.
+        policies.OverrideFirstRunPage = "";
+        policies.OverridePostUpdatePage = "";
         policies.FirefoxSuggest = {
             SponsoredSuggestions = false;
             ImproveSuggest = false;
