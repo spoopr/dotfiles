@@ -4,6 +4,7 @@
 }: {
     dotfiles = {
         user.niri.enable = true;
+        user.yazi.enable = true;
     };
 
     environment.systemPackages = [
@@ -22,6 +23,9 @@
 
                 // use firefox darkmode
                 pref("extensions.activeThemeID", "firefox-compact-dark@mozilla.org")
+
+                // Pick files through the XDG portal, which opens yazi.
+                pref("widget.use-xdg-desktop-portal.file-picker", 1)
                 EOF
                 '';
         })

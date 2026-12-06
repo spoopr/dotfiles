@@ -3,6 +3,7 @@
 }: {
     dotfiles = {
         user.niri.enable = true;
+        user.yazi.enable = true;
     };
 
     programs.firefox = {
@@ -67,6 +68,9 @@
             # Mullvad Browser setup.
             "browser.startup.homepage" = "chrome://browser/content/blanktab.html";
             "browser.newtabpage.enabled" = false;
+
+            # Pick files through the XDG portal, which opens yazi.
+            "widget.use-xdg-desktop-portal.file-picker" = 1;
         };
         preferencesStatus = "locked";
     };
