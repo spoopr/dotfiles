@@ -10,7 +10,9 @@ in {
         inherit pkgs;
         package = pkgs.kanshi;
 
-        flags."--config" = ./config.conf;
+        # i'm not sure why, but a file like this isn't added to the store unless
+        # its in the string
+        flags."--config" = "${./config.conf}";
     }
         |> wrappers.lib.wrapPackage
         |> lib.singleton
