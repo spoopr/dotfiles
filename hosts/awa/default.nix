@@ -108,12 +108,24 @@
             # battery.
             PCIE_ASPM_ON_AC = "performance";
 
-            # Turn off the battery defaults that would be noticeable. Panel
-            # power saving changes the backlight and contrast, USB autosuspend
-            # makes mice and keyboards lag on wake, and Wi-Fi power saving adds
-            # latency on the MT7922.
+            # The remaining settings turn off battery defaults that would be
+            # noticeable.
+
+            # Adaptive backlight management dims the backlight and brightens
+            # pixels to make up for it, which shifts colours and crushes
+            # contrast in dark or bright scenes. TLP's AC default is already 0,
+            # while the kernel's own default on this panel is 2.
             AMDGPU_ABM_LEVEL_ON_BAT = 0;
+
+            # Leave USB power alone on both AC and battery, since TLP has no
+            # per-source version of this. Blanket autosuspend makes mice,
+            # keyboards and adapters lag or drop after idling. Devices that
+            # udev marks as safe still autosuspend.
             USB_AUTOSUSPEND = 0;
+
+            # With power saving on, the MT7922 sleeps between beacons, and
+            # incoming packets wait for it, adding latency spikes of tens to
+            # hundreds of milliseconds. TLP's AC default is already off.
             WIFI_PWR_ON_BAT = "off";
         };
     };
