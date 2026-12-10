@@ -36,14 +36,7 @@ in {
     xdg.portal = {
         extraPortals = [ termfilechooser ];
 
-        # This replaces niri's bundled `niri-portals.conf` outright, so its
-        # entries are repeated here with the file chooser swapped for
-        # termfilechooser.
         config.niri = {
-            default = [ "gnome" "gtk" ];
-            "org.freedesktop.impl.portal.Access" = [ "gtk" ];
-            "org.freedesktop.impl.portal.Notification" = [ "gtk" ];
-            "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
             "org.freedesktop.impl.portal.FileChooser" = [ "termfilechooser" ];
         };
     };
