@@ -66,7 +66,7 @@
             niri.enable = true;
             mullvad.enable = true;
             firefox.enable = true;
-            pass.enable = true;
+            proton-pass.enable = true;
             tor.enable = true;
             onlyoffice.enable = true;
             wireshark.enable = true;
