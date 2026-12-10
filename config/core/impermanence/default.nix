@@ -2,22 +2,26 @@
   dots,
   lib,
   cfg,
-  options,
   ...
 }: {
-    dotfiles.self = {
-        options.paths = lib.mkOption {
-            # it would be better to pull impermanence's option type, but its
-            # submodule so its messy to do so
-            type = with lib.types; {
-                inStore = false;
-                absolute = true;
-            }
-                |> pathWith
-                |> either attrs
-                |> listOf;
-            default = [];
+    dotfiles.self =  {
+        options = rec {
+            paths = lib.mkOption {
+                # it would be better to pull impermanence's option type, but its
+                # submodule so its messy to do so
+                type = with lib.types; {
+                    inStore = false;
+                    absolute = true;
+                }
+                    |> pathWith
+                    |> either attrs
+                    |> listOf;
+                default = [];
+            };
+
+            userPaths = paths;
         };
+
         
         forceEnable = true;
     };
@@ -43,6 +47,8 @@
                 "/var/lib/systemd"
                 "/var/log"
             ];
+
+            users.spoopr.directories = cfg.options.userPaths;
         };
 
         etc."machine-id" = {
