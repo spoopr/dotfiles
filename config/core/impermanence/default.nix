@@ -5,7 +5,7 @@
   ...
 }: {
     dotfiles.self =  {
-        options = rec {
+        options = {
             paths = lib.mkOption {
                 # it would be better to pull impermanence's option type, but its
                 # submodule so its messy to do so
@@ -19,7 +19,16 @@
                 default = [];
             };
 
-            userPaths = paths;
+            userPaths = lib.mkOption {
+                type = with lib.types; {
+                    inStore = false;
+                    absolute = false;
+                }
+                    |> pathWith
+                    |> either attrs
+                    |> listOf;
+                default = [];
+            };
         };
 
         
