@@ -228,6 +228,22 @@
         "type": "github"
       }
     },
+    "niri_tweaks": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796138595,
+        "narHash": "sha256-QSOKfd1ecJ9KOJa/NOww4iLUnLFo1YOx8HnxSwHJNvg=",
+        "owner": "heyoeyo",
+        "repo": "niri_tweaks",
+        "rev": "9af823601b5cd33e70d86c7663f4337c388c010a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "heyoeyo",
+        "repo": "niri_tweaks",
+        "type": "github"
+      }
+    },
     "nix-index-database": {
       "inputs": {
         "nixpkgs": "nixpkgs_5"
@@ -461,6 +477,7 @@
         "homebrew": "homebrew",
         "impermanence": "impermanence",
         "import-tree": "import-tree_2",
+        "niri_tweaks": "niri_tweaks",
         "nix-index-database": "nix-index-database",
         "nixpkgs": "nixpkgs_6",
         "nixvirt": "nixvirt",
