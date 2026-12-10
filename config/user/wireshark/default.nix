@@ -8,6 +8,9 @@
         package = pkgs.wireshark;
     };
 
+    # Allows capturing USB traffic.
+    boot.kernelModules = [ "usbmon" ];
+
     users.users.spoopr.extraGroups = [
         "wireshark"
     ];
