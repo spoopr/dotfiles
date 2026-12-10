@@ -103,6 +103,11 @@
             CPU_BOOST_ON_AC = 1;
             CPU_BOOST_ON_BAT = 1;
 
+            # Only the Wi-Fi and NVMe links use ASPM. Turn it off on AC to drop
+            # their link wake latency, and keep the firmware default on
+            # battery.
+            PCIE_ASPM_ON_AC = "performance";
+
             # Turn off the battery defaults that would be noticeable. Panel
             # power saving changes the backlight and contrast, USB autosuspend
             # makes mice and keyboards lag on wake, and Wi-Fi power saving adds
