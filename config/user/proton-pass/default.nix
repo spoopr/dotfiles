@@ -7,6 +7,10 @@
     ];
 
     dotfiles.core.impermanence.options.userPaths = [
-        ".config/'Proton Pass'"
+        {
+            directory = ".config/Proton Pass";
+            mode = "0700";
+        }
+
     ];
 }
