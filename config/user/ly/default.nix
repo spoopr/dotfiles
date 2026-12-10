@@ -68,10 +68,7 @@ in {
             clock = null;
             edge_margin = 1;
             input_len = 34;
-            # Ly 1.5.0 replaced the hide_* toggles with per-corner layouts.
-            # These reproduce the 1.4.1 setup: battery only at the top left,
-            # keyboard locks at the top right, and no key hints, version
-            # string, or TTY label.
+
             corner_top_left = "battery";
             corner_top_right = "numlock,capslock";
             corner_bottom_left = "";
