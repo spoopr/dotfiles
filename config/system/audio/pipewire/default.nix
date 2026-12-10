@@ -37,4 +37,12 @@
     };
 
     security.rtkit.enable = true;
+
+    # The ALSA sequencer is loaded when PipeWire first opens it at login,
+    # after the module lock.
+    boot.kernelModules = [
+        "snd_seq"
+        "snd_seq_dummy"
+        "snd_hrtimer"
+    ];
 }

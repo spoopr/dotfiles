@@ -22,6 +22,18 @@ in {
         qemu_kvm
     ];
 
+    # libvirtd is socket activated, so VM networking comes up after the module
+    # lock. These cover a NAT network with libvirt's iptables backend.
+    boot.kernelModules = [
+        "tun"
+        "vhost_net"
+        "bridge"
+        "nf_nat"
+        "nft_chain_nat"
+        "xt_MASQUERADE"
+        "xt_CHECKSUM"
+    ];
+
     virtualisation.libvirt = {
         enable = true;
 
