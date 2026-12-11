@@ -47,6 +47,7 @@
         text = injectVars
             ({
                 inherit (dots.inputs) niri_tweaks;
+                python = pkgs.python3;
             } // colors)
             ./config.kdl;
         checkPhase = ''
