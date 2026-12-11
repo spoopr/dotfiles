@@ -1,4 +1,6 @@
 {
+  lib,
+  pkgs,
   ...
 }: {
     imports = [
@@ -78,8 +80,138 @@
 
     boot = {
         loader.efi.canTouchEfiVariables = true;
-        initrd.luks.devices.root.device = "/dev/nvme0n1p2";
+
+        initrd.luks.devices.root = {
+            device = "/dev/nvme0n1p2";
+
+            # Encrypt and decrypt in the I/O path instead of handing each
+            # request to dm-crypt's workqueues, which lowers latency and raises
+            # throughput on a fast NVMe drive. The encryption is unchanged.
+            bypassWorkqueues = true;
+
+            # Let TRIM reach the SSD, so the weekly `fstrim` actually frees
+            # blocks on `/nix` and the drive keeps its write speed. Without
+            # this, dm-crypt drops discards and `fstrim` skips `/nix` silently.
+            # This reveals which encrypted blocks are in use, but not their
+            # contents.
+            allowDiscards = true;
+        };
     };
+
+    # Skip the access-time write on every read.
+    fileSystems."/nix".options = [ "noatime" ];
+
+    # Turn off NVMe APST on AC, so the drive never pays the wake-up latency of
+    # its idle power states, and restore the default 100 ms limit on battery.
+    # The driver reconfigures APST whenever this value changes. With no
+    # `ACTION` filter, these also run on the charger's "add" event at boot.
+    # TLP doesn't manage APST, and the `nvme_core.default_ps_max_latency_us`
+    # kernel parameter would apply on battery too.
+    services.udev.extraRules = let
+        tolerance = "/sys/class/nvme/nvme0/power/pm_qos_latency_tolerance_us";
+        set = value:
+            ''RUN+="${pkgs.runtimeShell} -c 'echo ${value} > ${tolerance}'"'';
+    in ''
+        SUBSYSTEM=="power_supply", ATTR{type}=="Mains", ATTR{online}=="1", ${set "0"}
+        SUBSYSTEM=="power_supply", ATTR{type}=="Mains", ATTR{online}=="0", ${set "100000"}
+    '';
+
+    # Back the `/tmp` tmpfs, where Nix builds run, with 2 MiB pages. Global
+    # transparent huge pages stay at `madvise`, so browsers running untrusted
+    # JavaScript don't get 2 MiB pages, which would ease cache side channels
+    # and Rowhammer.
+    boot.tmp.tmpfsHugeMemoryPages = "within_size";
+
+    boot.kernel.sysctl = {
+        # Keep file name and inode caches longer, which helps Nix store
+        # traversal.
+        "vm.vfs_cache_pressure" = 50;
+
+        # Start background reclaim earlier (1.25% of RAM between watermarks
+        # instead of 0.1%), so allocations rarely stall reclaiming memory
+        # themselves.
+        "vm.watermark_scale_factor" = 125;
+
+        # BBR models the bottleneck's bandwidth and round-trip time instead of
+        # backing off on every loss, which suits Wi-Fi and long paths. The
+        # sender picks the algorithm, so this speeds up uploads. It paces
+        # internally over the existing `fq_codel`, so `sch_fq` isn't loaded:
+        # with unprivileged user namespaces, any user could reach its code.
+        "net.ipv4.tcp_congestion_control" = "bbr";
+
+        # Let UDP and QUIC sockets, and apps that size their own buffers, use
+        # up to 16 MiB.
+        "net.core.rmem_max" = 16777216;
+        "net.core.wmem_max" = 16777216;
+
+        # Raise the TCP send window limit from 4 MiB to 32 MiB, matching the
+        # receive side, so a single upload isn't capped at about 335 Mbps on a
+        # 100 ms path.
+        "net.ipv4.tcp_wmem" = "4096 16384 33554432";
+
+        # Find a working packet size when a path silently drops large packets,
+        # such as behind WireGuard when ICMP is filtered.
+        "net.ipv4.tcp_mtu_probing" = 1;
+
+        # Keep a connection's learned window across idle gaps, instead of
+        # ramping up from scratch after every pause.
+        "net.ipv4.tcp_slow_start_after_idle" = 0;
+    };
+
+    # Run Nix builds as batch work, so they yield to interactive tasks under
+    # load but keep full throughput when nothing else needs the CPU.
+    nix.daemonCPUSchedPolicy = "batch";
+
+    # Module loading is locked after boot, so preload BBR.
+    boot.kernelModules = [ "tcp_bbr" ];
+
+    # Use the US regulatory domain instead of the world default, which opens
+    # the MT7922's 6 GHz band and all 5 GHz channels at full power. 6 GHz also
+    # requires WPA3 with protected management frames.
+    hardware.wirelessRegulatoryDatabase = true;
+    boot.extraModprobeConfig = ''
+        options cfg80211 ieee80211_regdom=US
+    '';
+    dotfiles.system.network.wpa_supplicant.options.wireless.configFiles = [
+        (pkgs.writeText "wpa_supplicant-country.conf" ''
+            country=US
+        '')
+    ];
+
+    systemd = {
+        # Never evict pages used in the last second. Under real exhaustion,
+        # the kernel then kills a process instead of thrashing.
+        tmpfiles.rules = [
+            "w /sys/kernel/mm/lru_gen/min_ttl_ms - - - - 1000"
+        ];
+
+        # Let oomd kill a runaway system service, in practice a Nix build,
+        # from memory pressure before the desktop freezes. The root and user
+        # slices stay off: every app niri launches runs inside `niri.service`,
+        # so oomd would kill the whole session.
+        oomd.enableSystemSlice = true;
+
+        # Never let oomd or the kernel OOM killer stop execve auditing.
+        services.auditd.serviceConfig = {
+            ManagedOOMPreference = "omit";
+            OOMScoreAdjust = -1000;
+        };
+    };
+
+    # Trim the whole swap area at boot, and freed pages as they're released.
+    # Swap gets a new random key every boot, so its old contents are dead
+    # anyway. This restates the entry from `hardware-configuration.nix`, since
+    # `swapDevices` is a list.
+    swapDevices = lib.mkForce [
+        {
+            device = "/dev/mapper/main-swap";
+            discardPolicy = "both";
+            randomEncryption = {
+                enable = true;
+                allowDiscards = true;
+            };
+        }
+    ];
 
     # TLP switches between its AC and battery profiles on its own whenever the
     # charger state changes, so no extra service is needed.
