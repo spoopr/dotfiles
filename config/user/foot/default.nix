@@ -8,8 +8,21 @@
     configuration = builtins.toFile "wroop" (
         ''
             [colors-dark]
+            # The UI colors follow nvim's lavndr colorscheme: text on
+            # gray, a light blue cursor, selections on blue, and black text
+            # on light blue for the active bars.
             foreground=${colors.white.hexNoHash}
-            background=${colors.black.hexNoHash}
+            background=${colors.gray.hexNoHash}
+
+            cursor=${colors.black.hexNoHash} ${colors.light_blue.hexNoHash}
+            selection-foreground=${colors.white.hexNoHash}
+            selection-background=${colors.blue.hexNoHash}
+            search-box-match=${colors.black.hexNoHash} ${colors.light_blue.hexNoHash}
+            search-box-no-match=${colors.black.hexNoHash} ${colors.red.hexNoHash}
+            jump-labels=${colors.black.hexNoHash} ${colors.lavendar.hexNoHash}
+            scrollback-indicator=${colors.black.hexNoHash} ${colors.light_blue.hexNoHash}
+            urls=${colors.light_blue.hexNoHash}
+            flash=${colors.yellow.hexNoHash}
 
             regular0=${colors.gray.hexNoHash}
             regular1=${colors.red.hexNoHash}
