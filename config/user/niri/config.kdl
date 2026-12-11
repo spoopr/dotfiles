@@ -44,7 +44,7 @@ spawn-at-startup "kanshi"
 
 layout {
     gaps 16
-    background-color "${light_gray}"
+    background-color "${gray}"
     center-focused-column "never"
 
     preset-window-heights { 
@@ -113,7 +113,7 @@ hotkey-overlay {
 
 overview {
     zoom 0.35
-    backdrop-color "${gray}"
+    backdrop-color "${black}"
 }
 
 animations {
