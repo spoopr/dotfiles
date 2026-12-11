@@ -75,8 +75,8 @@ layout {
         // - RGB hex: "#rgb", "#rgba", "#rrggbb", "#rrggbbaa"
         // - CSS-like notation: "rgb(255, 127, 0)", rgba(), hsl() and a few others.
 
-        active-color "#7fc8ff"
-        inactive-color "#ffffff"
+        active-color "${lavendar}"
+        inactive-color "${light_gray}"
 
         // You can also use gradients. They take precedence over solid colors.
         // Gradients are rendered the same as CSS linear-gradient(angle, from, to).
@@ -98,10 +98,10 @@ layout {
     border {
 
         width 4
-        active-color "#ffc87f"
-        inactive-color "#505050"
+        active-color "${lavendar}"
+        inactive-color "${light_gray}"
 
-        urgent-color "#9b0000"
+        urgent-color "${red}"
     }
 }
 
