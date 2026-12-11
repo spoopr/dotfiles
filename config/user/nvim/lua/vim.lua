@@ -31,7 +31,7 @@ vim.api.nvim_set_hl(
     0,
     "ExtraWhitespace",
     {
-        fg = "NvimLightRed",
+        fg = require("lavndr.palette").red,
         underline = true
     }
 )
@@ -49,7 +49,14 @@ vim.api.nvim_create_autocmd(
     'InsertLeave',
     {
         callback = function()
-            vim.cmd.hi("ExtraWhitespace guifg=NvimLightRed gui=underline")
+            vim.api.nvim_set_hl(
+                0,
+                "ExtraWhitespace",
+                {
+                    fg = require("lavndr.palette").red,
+                    underline = true
+                }
+            )
         end,
         pattern = '*'
     }
