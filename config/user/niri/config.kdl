@@ -203,19 +203,19 @@ binds {
     Mod+K { focus-window-or-workspace-up; }
     Mod+L { focus-column-right; }
 
-    Mod+Shift+H { spawn-sh "${niri_tweaks}/niri_overview_bind.sh 'move-column-left' 'move-column-to-monitor-left'"; }
-    Mod+Shift+J { spawn-sh "${niri_tweaks}/niri_overview_bind.sh 'move-window-down' 'move-column-to-monitor-down'"; }
-    Mod+Shift+K { spawn-sh "${niri_tweaks}/niri_overview_bind.sh 'move-window-up' 'move-column-to-monitor-up'"; }
-    Mod+Shift+L { spawn-sh "${niri_tweaks}/niri_overview_bind.sh 'move-column-right' 'move-column-to-monitor-right'"; }
+    Mod+Shift+H { spawn-sh "bash ${niri_tweaks}/niri_overview_bind.sh 'move-column-to-monitor-left' 'move-column-left'"; }
+    Mod+Shift+J { spawn-sh "bash ${niri_tweaks}/niri_overview_bind.sh 'move-column-to-monitor-down' 'move-window-down-or-to-workspace-down'"; }
+    Mod+Shift+K { spawn-sh "bash ${niri_tweaks}/niri_overview_bind.sh 'move-column-to-monitor-up' 'move-window-up-or-to-workspace-up'"; }
+    Mod+Shift+L { spawn-sh "bash ${niri_tweaks}/niri_overview_bind.sh 'move-column-to-monitor-right''move-column-right'"; }
 
     Mod+W { focus-monitor-up; }
     Mod+A { focus-monitor-left; }
     Mod+S { focus-monitor-down; }
     Mod+D { focus-monitor-right; }
 
-    Mod+Shift+W { spawn-sh "${niri_tweaks}/niri_overview_bind.sh 'move-workspace-to-monitor-up' 'move-workspace-down'"; }
+    Mod+Shift+W { spawn-sh "bash ${niri_tweaks}/niri_overview_bind.sh 'move-workspace-down' 'move-workspace-to-monitor-up'"; }
     Mod+Shift+A { move-workspace-to-monitor-left; }
-    Mod+Shift+S { spawn-sh "${niri_tweaks}/niri_overview_bind.sh 'move-workspace-to-monitor-down' 'move-workspace-up'"; }
+    Mod+Shift+S { spawn-sh "bash ${niri_tweaks}/niri_overview_bind.sh 'move-workspace-up' 'move-workspace-to-monitor-down'"; }
     Mod+Shift+D { move-workspace-to-monitor-right; }
 
     Mod+M { maximize-window-to-edges; }
