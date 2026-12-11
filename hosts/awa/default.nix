@@ -162,8 +162,9 @@
     # load but keep full throughput when nothing else needs the CPU.
     nix.daemonCPUSchedPolicy = "batch";
 
-    # Module loading is locked after boot, so preload BBR.
-    boot.kernelModules = [ "tcp_bbr" ];
+    # Module loading is locked after boot, so preload BBR, and the EC character
+    # device that fw-fanctrl drives the fan through (`/dev/cros_ec`).
+    boot.kernelModules = [ "tcp_bbr" "cros_ec_chardev" ];
 
     # Use the US regulatory domain instead of the world default, which opens
     # the MT7922's 6 GHz band and all 5 GHz channels at full power. 6 GHz also
@@ -212,6 +213,27 @@
             };
         }
     ];
+
+    # Replace the EC's fixed fan curve with fw-fanctrl. The EC's hwmon device
+    # only reports fan speed, with no PWM file, so fan tools built on hwmon
+    # can't drive it. fw-fanctrl sets the duty through `framework-tool` and
+    # `/dev/cros_ec`, and hands control back to the EC when it stops or the
+    # laptop suspends. Every built-in strategy stays available at runtime, for
+    # example `fw-fanctrl use deaf`, and `fw-fanctrl reset` goes back.
+    hardware.fw-fanctrl = {
+        enable = true;
+
+        settings = {
+            # On AC, hold 15% up to 40 °C, then ramp to 30% at 60 °C, 80% at
+            # 75 °C and 100% at 85 °C. Temperatures are averaged over 15 s and
+            # the speed updates every 3 s, so the fan answers load quickly.
+            defaultStrategy = "agile";
+
+            # On battery, keep the fan off up to 45 °C, then ramp to 25% at
+            # 65 °C, 50% at 75 °C and 100% at 85 °C, averaged over 40 s.
+            strategyOnDischarging = "laziest";
+        };
+    };
 
     # TLP switches between its AC and battery profiles on its own whenever the
     # charger state changes, so no extra service is needed.
