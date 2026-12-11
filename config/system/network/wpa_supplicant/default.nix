@@ -62,6 +62,14 @@
     };
 
 
+    # wpa_supplicant can't load modules itself, and the kernel loads these on
+    # its behalf after the module lock.
+    boot.kernelModules =
+        # 802.1X on wired links goes over a packet socket.
+        lib.optionals cfg.options.wired.enable [ "af_packet" ]
+        # CCMP, management frame protection, and GCMP ciphers.
+        ++ lib.optionals cfg.options.wireless.enable [ "ccm" "cmac" "gcm" ];
+
     systemd.services."wpa_supplicant" = let
         driversArg = drivers: drivers
             |> builtins.concatStringsSep ","
