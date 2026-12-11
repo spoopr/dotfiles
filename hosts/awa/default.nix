@@ -116,6 +116,58 @@
         SUBSYSTEM=="power_supply", ATTR{type}=="Mains", ATTR{online}=="0", ${set "100000"}
     '';
 
+    # Back the `/tmp` tmpfs, where Nix builds run, with 2 MiB pages. Global
+    # transparent huge pages stay at `madvise`, so browsers running untrusted
+    # JavaScript don't get 2 MiB pages, which would ease cache side channels
+    # and Rowhammer.
+    boot.tmp.tmpfsHugeMemoryPages = "within_size";
+
+    boot.kernel.sysctl = {
+        # Keep file name and inode caches longer, which helps Nix store
+        # traversal.
+        "vm.vfs_cache_pressure" = 50;
+
+        # Start background reclaim earlier (1.25% of RAM between watermarks
+        # instead of 0.1%), so allocations rarely stall reclaiming memory
+        # themselves.
+        "vm.watermark_scale_factor" = 125;
+    };
+
+    systemd = {
+        # Never evict pages used in the last second. Under real exhaustion,
+        # the kernel then kills a process instead of thrashing.
+        tmpfiles.rules = [
+            "w /sys/kernel/mm/lru_gen/min_ttl_ms - - - - 1000"
+        ];
+
+        # Let oomd kill a runaway system service, in practice a Nix build,
+        # from memory pressure before the desktop freezes. The root and user
+        # slices stay off: every app niri launches runs inside `niri.service`,
+        # so oomd would kill the whole session.
+        oomd.enableSystemSlice = true;
+
+        # Never let oomd or the kernel OOM killer stop execve auditing.
+        services.auditd.serviceConfig = {
+            ManagedOOMPreference = "omit";
+            OOMScoreAdjust = -1000;
+        };
+    };
+
+    # Trim the whole swap area at boot, and freed pages as they're released.
+    # Swap gets a new random key every boot, so its old contents are dead
+    # anyway. This restates the entry from `hardware-configuration.nix`, since
+    # `swapDevices` is a list.
+    swapDevices = lib.mkForce [
+        {
+            device = "/dev/mapper/main-swap";
+            discardPolicy = "both";
+            randomEncryption = {
+                enable = true;
+                allowDiscards = true;
+            };
+        }
+    ];
+
     # TLP switches between its AC and battery profiles on its own whenever the
     # charger state changes, so no extra service is needed.
     services.tlp = {
