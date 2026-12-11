@@ -1,4 +1,6 @@
 {
+  lib,
+  pkgs,
   ...
 }: {
     imports = [
@@ -78,8 +80,41 @@
 
     boot = {
         loader.efi.canTouchEfiVariables = true;
-        initrd.luks.devices.root.device = "/dev/nvme0n1p2";
+
+        initrd.luks.devices.root = {
+            device = "/dev/nvme0n1p2";
+
+            # Encrypt and decrypt in the I/O path instead of handing each
+            # request to dm-crypt's workqueues, which lowers latency and raises
+            # throughput on a fast NVMe drive. The encryption is unchanged.
+            bypassWorkqueues = true;
+
+            # Let TRIM reach the SSD, so the weekly `fstrim` actually frees
+            # blocks on `/nix` and the drive keeps its write speed. Without
+            # this, dm-crypt drops discards and `fstrim` skips `/nix` silently.
+            # This reveals which encrypted blocks are in use, but not their
+            # contents.
+            allowDiscards = true;
+        };
     };
+
+    # Skip the access-time write on every read.
+    fileSystems."/nix".options = [ "noatime" ];
+
+    # Turn off NVMe APST on AC, so the drive never pays the wake-up latency of
+    # its idle power states, and restore the default 100 ms limit on battery.
+    # The driver reconfigures APST whenever this value changes. With no
+    # `ACTION` filter, these also run on the charger's "add" event at boot.
+    # TLP doesn't manage APST, and the `nvme_core.default_ps_max_latency_us`
+    # kernel parameter would apply on battery too.
+    services.udev.extraRules = let
+        tolerance = "/sys/class/nvme/nvme0/power/pm_qos_latency_tolerance_us";
+        set = value:
+            ''RUN+="${pkgs.runtimeShell} -c 'echo ${value} > ${tolerance}'"'';
+    in ''
+        SUBSYSTEM=="power_supply", ATTR{type}=="Mains", ATTR{online}=="1", ${set "0"}
+        SUBSYSTEM=="power_supply", ATTR{type}=="Mains", ATTR{online}=="0", ${set "100000"}
+    '';
 
     # TLP switches between its AC and battery profiles on its own whenever the
     # charger state changes, so no extra service is needed.
