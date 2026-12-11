@@ -158,6 +158,10 @@
         "net.ipv4.tcp_slow_start_after_idle" = 0;
     };
 
+    # Run Nix builds as batch work, so they yield to interactive tasks under
+    # load but keep full throughput when nothing else needs the CPU.
+    nix.daemonCPUSchedPolicy = "batch";
+
     # Module loading is locked after boot, so preload BBR.
     boot.kernelModules = [ "tcp_bbr" ];
 
