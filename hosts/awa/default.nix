@@ -131,7 +131,48 @@
         # instead of 0.1%), so allocations rarely stall reclaiming memory
         # themselves.
         "vm.watermark_scale_factor" = 125;
+
+        # BBR models the bottleneck's bandwidth and round-trip time instead of
+        # backing off on every loss, which suits Wi-Fi and long paths. The
+        # sender picks the algorithm, so this speeds up uploads. It paces
+        # internally over the existing `fq_codel`, so `sch_fq` isn't loaded:
+        # with unprivileged user namespaces, any user could reach its code.
+        "net.ipv4.tcp_congestion_control" = "bbr";
+
+        # Let UDP and QUIC sockets, and apps that size their own buffers, use
+        # up to 16 MiB.
+        "net.core.rmem_max" = 16777216;
+        "net.core.wmem_max" = 16777216;
+
+        # Raise the TCP send window limit from 4 MiB to 32 MiB, matching the
+        # receive side, so a single upload isn't capped at about 335 Mbps on a
+        # 100 ms path.
+        "net.ipv4.tcp_wmem" = "4096 16384 33554432";
+
+        # Find a working packet size when a path silently drops large packets,
+        # such as behind WireGuard when ICMP is filtered.
+        "net.ipv4.tcp_mtu_probing" = 1;
+
+        # Keep a connection's learned window across idle gaps, instead of
+        # ramping up from scratch after every pause.
+        "net.ipv4.tcp_slow_start_after_idle" = 0;
     };
+
+    # Module loading is locked after boot, so preload BBR.
+    boot.kernelModules = [ "tcp_bbr" ];
+
+    # Use the US regulatory domain instead of the world default, which opens
+    # the MT7922's 6 GHz band and all 5 GHz channels at full power. 6 GHz also
+    # requires WPA3 with protected management frames.
+    hardware.wirelessRegulatoryDatabase = true;
+    boot.extraModprobeConfig = ''
+        options cfg80211 ieee80211_regdom=US
+    '';
+    dotfiles.system.network.wpa_supplicant.options.wireless.configFiles = [
+        (pkgs.writeText "wpa_supplicant-country.conf" ''
+            country=US
+        '')
+    ];
 
     systemd = {
         # Never evict pages used in the last second. Under real exhaustion,
