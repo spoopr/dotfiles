@@ -1,8 +1,12 @@
 {
   lib,
   pkgs,
+  dots,
   ...
 }: let
+    # Each lavndr color as a bare variable for `injectVars`, like `${lavendar}`.
+    colors = builtins.mapAttrs (_: color: color.hex) dots.args.colors;
+
     # Read `file` and swap each `${name}` in it for `vars.name`. Packages,
     # paths and flake inputs become store paths, and numbers become strings.
     # As in Nix, `''${` escapes to a literal `${`, for shell expansions inside
@@ -40,7 +44,7 @@
     # than the login.
     niriConfig = pkgs.writeTextFile {
         name = "config.kdl";
-        text = injectVars { } ./config.kdl;
+        text = injectVars colors ./config.kdl;
         checkPhase = ''
             HOME="$TMPDIR" ${lib.getExe pkgs.niri} validate --config "$target"
         '';
@@ -59,6 +63,8 @@
     };
 in {
     dotfiles = {
+        args.colors.enable = true;
+
         user = {
             foot.enable = true;
             swaylock.enable = true;
