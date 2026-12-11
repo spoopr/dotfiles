@@ -44,7 +44,7 @@ spawn-at-startup "kanshi"
 
 layout {
     gaps 16
-    background-color "${black}"
+    background-color "${light_gray}"
     center-focused-column "never"
 
     preset-window-heights { 
