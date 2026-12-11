@@ -18,6 +18,11 @@
         wrappers.url = "github:lassulus/wrappers";
 
         disko.url = "github:nix-community/disko";
+
+        niri_tweaks = {
+            url = "github:heyoeyo/niri_tweaks";
+            flake = false;
+        };
     };
 
     outputs = {
