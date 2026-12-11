@@ -1,7 +1,8 @@
 {
-  lib,
-  pkgs,
-  ...
+    lib,
+    pkgs,
+    dots,
+    ...
 }: let
     # Read `file` and swap each `${name}` in it for `vars.name`. Packages,
     # paths and flake inputs become store paths, and numbers become strings.
@@ -40,7 +41,11 @@
     # than the login.
     niriConfig = pkgs.writeTextFile {
         name = "config.kdl";
-        text = injectVars { } ./config.kdl;
+        text = injectVars
+            {
+                inherit (dots.inputs) niri_tweaks;
+            }
+            ./config.kdl;
         checkPhase = ''
             HOME="$TMPDIR" ${lib.getExe pkgs.niri} validate --config "$target"
         '';

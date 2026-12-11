@@ -165,7 +165,7 @@ binds {
     // there's some ambiguity with what shell type `spawn` runs under, so i'm
     // locking it under zsh
     Mod+Shift+Q { spawn "zsh" "-c" "foot -D $(CHILDREN=(${(f)\"$(pgrep -P $(niri msg --json focused-window | jq .pid))\"}); if [ ${#CHILDREN} -eq 1 ]; then echo $(pwdx $CHILDREN[1] | cut -d \" \" -f 2); else echo \"~\"; fi)";}
-    Mod+A repeat=false { close-window; }
+    Mod+E repeat=false { close-window; }
 
     Mod+Escape  { spawn "swaylock"; }
     
@@ -194,30 +194,31 @@ binds {
     // The Framework logo key (F12's media function) sends KEY_MEDIA.
     XF86AudioMedia { screenshot; }
 
-
     Mod+Tab { toggle-overview; }
 
-
     Mod+H { focus-column-left; }
-    Mod+J { focus-window-down; }
-    Mod+K { focus-window-up; }
+    Mod+J { focus-window-or-workspace-down; }
+    Mod+K { focus-window-or-workspace-up; }
     Mod+L { focus-column-right; }
 
-    Mod+Shift+H { move-column-left; }
-    Mod+Shift+J { move-window-down; }
-    Mod+Shift+K { move-window-up; }
-    Mod+Shift+L { move-column-right; }
-    
-    Mod+Alt+H { move-window-to-monitor-left; }
-    Mod+Alt+J { move-window-to-monitor-down; }
-    Mod+Alt+K { move-window-to-monitor-up; }
-    Mod+Alt+L { move-window-to-monitor-right; }
+    Mod+Shift+H { spawn-sh "${niri_tweaks}/niri_overview_bind.sh 'move-column-left' 'move-column-to-monitor-left'"; }
+    Mod+Shift+J { spawn-sh "${niri_tweaks}/niri_overview_bind.sh 'move-window-down' 'move-column-to-monitor-down'"; }
+    Mod+Shift+K { spawn-sh "${niri_tweaks}/niri_overview_bind.sh 'move-window-up' 'move-column-to-monitor-up'"; }
+    Mod+Shift+L { spawn-sh "${niri_tweaks}/niri_overview_bind.sh 'move-column-right' 'move-column-to-monitor-right'"; }
 
+    Mod+W { focus-monitor-up; }
+    Mod+A { focus-monitor-left; }
+    Mod+S { focus-monitor-down; }
+    Mod+D { focus-monitor-right; }
+
+    Mod+Shift+W { spawn-sh "${niri_tweaks}/niri_overview_bind.sh 'move-workspace-to-monitor-up' 'move-workspace-down'}"; }
+    Mod+Shift+A { move-workspace-to-monitor-left; }
+    Mod+Shift+S { spawn-sh "${niri_tweaks}/niri_overview_bind.sh 'move-workspace-to-monitor-down' 'move-workspace-up'}"; }
+    Mod+Shift+D { move-workspace-to-monitor-right; }
+
+    Mod+M { maximize-window-to-edges; }
     Mod+Comma  { consume-or-expel-window-left; }
     Mod+Period { consume-or-expel-window-right; }
-
-    Mod+C { maximize-window-to-edges; }
-    Mod+Ctrl+C { fullscreen-window; }
 
     Mod+Minus { set-column-width "-10%"; }
     Mod+Equal { set-column-width "+10%"; }
@@ -226,22 +227,4 @@ binds {
     Mod+BracketLeft { set-window-height "-10%"; }
     Mod+BracketRight { set-window-height "+10%"; }
     Mod+Shift+BracketRight { set-window-height "100%"; }
-
-    Mod+W { focus-workspace-down; }
-    Mod+S { focus-workspace-up; }
-    Mod+Shift+W { move-window-to-workspace-down; }
-    Mod+Shift+S { move-window-to-workspace-up; }
-
-    Mod+Ctrl+W { move-workspace-down; }
-    Mod+Ctrl+S { move-workspace-up; }
-
-    Mod+Alt+W { focus-monitor-up; }
-    Mod+Alt+S { focus-monitor-down; }
-    Mod+Alt+A { focus-monitor-left; }
-    Mod+Alt+D { focus-monitor-right; }
-
-    Mod+Alt+Ctrl+W { move-workspace-to-monitor-up; }
-    Mod+Alt+Ctrl+S { move-workspace-to-monitor-down; }
-    Mod+Alt+Ctrl+A { move-workspace-to-monitor-left; }
-    Mod+Alt+Ctrl+D { move-workspace-to-monitor-right; }
 }
