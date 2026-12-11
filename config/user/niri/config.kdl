@@ -211,9 +211,9 @@ binds {
     Mod+S { focus-monitor-down; }
     Mod+D { focus-monitor-right; }
 
-    Mod+Shift+W { spawn-sh "${niri_tweaks}/niri_overview_bind.sh 'move-workspace-to-monitor-up' 'move-workspace-down'}"; }
+    Mod+Shift+W { spawn-sh "${niri_tweaks}/niri_overview_bind.sh 'move-workspace-to-monitor-up' 'move-workspace-down'"; }
     Mod+Shift+A { move-workspace-to-monitor-left; }
-    Mod+Shift+S { spawn-sh "${niri_tweaks}/niri_overview_bind.sh 'move-workspace-to-monitor-down' 'move-workspace-up'}"; }
+    Mod+Shift+S { spawn-sh "${niri_tweaks}/niri_overview_bind.sh 'move-workspace-to-monitor-down' 'move-workspace-up'"; }
     Mod+Shift+D { move-workspace-to-monitor-right; }
 
     Mod+M { maximize-window-to-edges; }
