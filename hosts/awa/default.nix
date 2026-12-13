@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   pkgs,
   ...
@@ -225,13 +226,25 @@
 
         settings = {
             # On AC, hold 15% up to 40 °C, then ramp to 30% at 60 °C, 80% at
-            # 75 °C and 100% at 85 °C. Temperatures are averaged over 15 s and
-            # the speed updates every 3 s, so the fan answers load quickly.
+            # 75 °C and 100% at 85 °C. Temperatures are averaged over 15 s, so
+            # the fan answers load quickly.
             defaultStrategy = "agile";
 
             # On battery, keep the fan off up to 45 °C, then ramp to 25% at
             # 65 °C, 50% at 75 °C and 100% at 85 °C, averaged over 40 s.
             strategyOnDischarging = "laziest";
+
+            # fw-fanctrl has no ramp rate, so each update jumps straight to the
+            # new duty. Updating every second keeps those jumps small, so speed
+            # changes sound continuous. The module merges these over the
+            # package's strategies with jq, which replaces arrays and would
+            # pick up the submodule's empty `speedCurve`, so every built-in
+            # strategy is restated with only its update interval changed.
+            strategies = lib.mapAttrs
+                (_: strategy: strategy // { fanSpeedUpdateFrequency = 1; })
+                (lib.importJSON
+                    "${config.hardware.fw-fanctrl.package}/share/fw-fanctrl/config.json"
+                ).strategies;
         };
     };
 
