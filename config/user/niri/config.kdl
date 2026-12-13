@@ -14,6 +14,12 @@ input {
             // localectl set-x11-keymap.
         }
         numlock
+
+        // Match the Linux console's key repeat, which atkbd sets to a
+        // 250 ms delay and a 33 ms period. Foot takes its repeat timing
+        // from the compositor, so this sets it for foot too.
+        repeat-delay 250
+        repeat-rate 30
     }
 
     // see `libinput` for settings
