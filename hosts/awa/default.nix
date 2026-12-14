@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -224,6 +225,16 @@
     hardware.fw-fanctrl = {
         enable = true;
 
+        # Build from the local checkout in `repos/fw-fanctrl`, which is
+        # patched to limit how fast the fan speed can change. The module calls
+        # `.override { framework-tool = …; }` on this, which
+        # `overridePythonAttrs` drops, so `callPackage` restores it.
+        package = pkgs.callPackage
+            ({ framework-tool }:
+                (pkgs.fw-fanctrl.override { inherit framework-tool; })
+                    .overridePythonAttrs { src = inputs.fw-fanctrl; })
+            { };
+
         settings = {
             # On AC, hold 15% up to 40 °C, then ramp to 30% at 60 °C, 80% at
             # 75 °C and 100% at 85 °C. Temperatures are averaged over 15 s, so
@@ -234,14 +245,18 @@
             # 65 °C, 50% at 75 °C and 100% at 85 °C, averaged over 40 s.
             strategyOnDischarging = "laziest";
 
-            # fw-fanctrl has no ramp rate, so each update jumps straight to the
-            # new duty. Updating every second keeps those jumps small, so speed
-            # changes sound continuous. The module merges these over the
-            # package's strategies with jq, which replaces arrays and would
-            # pick up the submodule's empty `speedCurve`, so every built-in
-            # strategy is restated with only its update interval changed.
+            # Update the target every second and let the patched `rateLimit`
+            # move the fan at most 5% per second toward it, so speed changes
+            # glide instead of jumping (15% to 100% takes about 17 s). The
+            # module merges these over the package's strategies with jq, which
+            # replaces arrays and would pick up the submodule's empty
+            # `speedCurve`, so every built-in strategy is restated with only
+            # these two fields changed.
             strategies = lib.mapAttrs
-                (_: strategy: strategy // { fanSpeedUpdateFrequency = 1; })
+                (_: strategy: strategy // {
+                    fanSpeedUpdateFrequency = 1;
+                    rateLimit = 5;
+                })
                 (lib.importJSON
                     "${config.hardware.fw-fanctrl.package}/share/fw-fanctrl/config.json"
                 ).strategies;
