@@ -50,7 +50,7 @@ spawn-at-startup "kanshi"
 
 layout {
     gaps 12
-    background-color "${gray}"
+    background-color "${dark_gray}"
     center-focused-column "never"
 
     preset-window-heights {
@@ -68,8 +68,8 @@ layout {
 
     border {
         width 3
-        active-color "${lavendar}"
-        inactive-color "${light_gray}"
+        active-color "${light_gray}"
+        inactive-color "${black}"
 
         urgent-color "${red}"
     }
