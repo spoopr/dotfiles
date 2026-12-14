@@ -28,7 +28,7 @@
         # working tree as it is, uncommitted changes included, so run
         # `nix flake update fw-fanctrl` after editing it.
         fw-fanctrl = {
-            url = "path:/nix/persist/repos/fw-fanctrl";
+            url = "github:spoopr/fw-fanctrl/limit-fan-rate-change";
             flake = false;
         };
     };
