@@ -23,6 +23,14 @@
             url = "github:heyoeyo/niri_tweaks";
             flake = false;
         };
+
+        # A local fw-fanctrl checkout with a patch on top. `path:` takes the
+        # working tree as it is, uncommitted changes included, so run
+        # `nix flake update fw-fanctrl` after editing it.
+        fw-fanctrl = {
+            url = "path:/nix/persist/repos/fw-fanctrl";
+            flake = false;
+        };
     };
 
     outputs = {

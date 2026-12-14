@@ -116,6 +116,19 @@
         "type": "github"
       }
     },
+    "fw-fanctrl": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797217911,
+        "narHash": "sha256-0cGiawoGvXFoqgTrjg+djDNtG7gTV5blvf58ucdy4kg=",
+        "path": "/nix/persist/repos/fw-fanctrl",
+        "type": "path"
+      },
+      "original": {
+        "path": "/nix/persist/repos/fw-fanctrl",
+        "type": "path"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -474,6 +487,7 @@
         "colors": "colors",
         "disko": "disko",
         "flake-parts": "flake-parts",
+        "fw-fanctrl": "fw-fanctrl",
         "homebrew": "homebrew",
         "impermanence": "impermanence",
         "import-tree": "import-tree_2",

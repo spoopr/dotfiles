@@ -23,6 +23,10 @@ in {
         in {
             flake.nixosConfigurations.${hostName} =
                 inputs.nixpkgs.lib.nixosSystem {
+                    # Host modules are plain NixOS modules without `dots`, so
+                    # hand them the flake inputs directly.
+                    specialArgs = { inherit inputs; };
+
                     modules = [
                         host
 

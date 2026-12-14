@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -223,6 +224,16 @@
     # example `fw-fanctrl use deaf`, and `fw-fanctrl reset` goes back.
     hardware.fw-fanctrl = {
         enable = true;
+
+        # Build from the local checkout in `repos/fw-fanctrl`, which is
+        # patched to limit how fast the fan speed can change. The module calls
+        # `.override { framework-tool = …; }` on this, which
+        # `overridePythonAttrs` drops, so `callPackage` restores it.
+        package = pkgs.callPackage
+            ({ framework-tool }:
+                (pkgs.fw-fanctrl.override { inherit framework-tool; })
+                    .overridePythonAttrs { src = inputs.fw-fanctrl; })
+            { };
 
         settings = {
             # On AC, hold 15% up to 40 °C, then ramp to 30% at 60 °C, 80% at
