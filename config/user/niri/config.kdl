@@ -187,7 +187,7 @@ binds {
     Mod+Shift+S { spawn-sh "bash ${niri_tweaks}/niri_overview_bind.sh 'move-workspace-up' 'move-workspace-to-monitor-down'"; }
     Mod+Shift+D { move-workspace-to-monitor-right; }
 
-    Mod+M { spawn-sh "${python} ${niri_tweaks}/niri_maximize_helper.py maximize-window-to-edges"; }
+    Mod+M { maximize-window-to-edges; }
     Mod+Comma  { consume-or-expel-window-left; }
     Mod+Period { consume-or-expel-window-right; }
 
